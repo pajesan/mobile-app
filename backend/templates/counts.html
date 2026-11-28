@@ -1,0 +1,6 @@
+<section class="card card-body border-0 h-100"><h2 class="h5">{{ heading }}</h2>
+{% for row in rows %}
+<div class="d-flex justify-content-between"><span>{{ row.name }}</span><strong>{{ row.count }}</strong></div>
+<progress aria-label="{{ row.name }}" max="{{ report.total|default:1 }}" value="{{ row.count }}"></progress>
+{% empty %}<p class="mb-0 text-secondary">No records for this selection.</p>{% endfor %}
+</section>

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Request details · Campus Facilities{% endblock %}
+{% block content %}
+<a href="/requests/">Maintenance requests</a>
+<h1 class="h3 mt-2">{{ item.number }}</h1>
+<p><span class="badge text-bg-secondary">{{ item.get_status_display }}</span> <span class="badge text-bg-success">{{ item.get_priority_display }}</span></p>
+<div class="row g-3">
+<section class="col-lg-8">
+<div class="card card-body border-0 mb-3">
+<h2 class="h5">Reported problem</h2><p>{{ item.description|linebreaksbr }}</p>
+<dl><dt>Location</dt><dd>{{ item.room.building.name }} · {{ item.room.number }}</dd><dt>Category</dt><dd>{{ item.category }}</dd><dt>Requester</dt><dd>{{ item.requester.username }}</dd><dt>Technician</dt><dd>{{ item.technician.username|default:"Unassigned" }}</dd><dt>Submitted</dt><dd>{{ item.submitted_at }}</dd></dl>
+{% if item.completion_notes %}<h3 class="h6">Completion notes</h3><p>{{ item.completion_notes|linebreaksbr }}</p>{% endif %}
+<div class="row g-2">{% for photo in item.attachments.all %}<figure class="col-md-4"><a href="{% url 'attachment-file' photo.pk %}"><img class="img-thumbnail" loading="lazy" alt="Maintenance evidence" src="{% url 'attachment-file' photo.pk %}"></a><figcaption>{% if photo.completion %}Completion{% else %}Problem{% endif %} · {{ photo.created_at }}</figcaption></figure>{% endfor %}</div>
+</div>
+<div class="card card-body border-0">
+<h2 class="h5">Audit history</h2>
+<ul class="list-group list-group-flush">
+{% for entry in item.history.all %}<li class="list-group-item"><strong>{{ entry.get_status_display }} · {{ entry.action|capfirst }}</strong><div>{{ entry.actor.username }} · {{ entry.created_at }}</div><div>{{ entry.remarks|linebreaksbr }}</div></li>{% empty %}<li class="list-group-item">No events recorded.</li>{% endfor %}
+</ul>
+</div>
+</section>
+<aside class="col-lg-4">
+{% for action in actions %}
+<form class="card card-body border-0 mb-3" method="post" {% if action == "close" %}onsubmit="return confirm('Close this maintenance request?')"{% endif %}>
+{% csrf_token %}<input type="hidden" name="action" value="{{ action }}">
+<h2 class="h6">{{ action|capfirst }}</h2>
+{% if action == "assign" %}<label for="technician">Technician</label><select id="technician" name="technician" class="form-select mb-2" required><option value="">Choose a technician</option>{% for tech in technicians %}{% if tech.pk != item.technician_id %}<option value="{{ tech.pk }}">{{ tech.username }}</option>{% endif %}{% endfor %}</select>{% endif %}
+{% if action == "priority" %}<label for="priority">Priority</label><select id="priority" name="priority" class="form-select mb-2">{% for value,label in priorities %}<option value="{{ value }}"{% if item.priority == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% endif %}
+<label for="remarks-{{ action }}">Remarks</label><textarea class="form-control mb-2" id="remarks-{{ action }}" name="remarks" maxlength="4000" rows="2"></textarea>
+<button class="btn btn-success">{{ action|capfirst }}</button>
+</form>
+{% endfor %}
+</aside>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Campus Facilities{% endblock %}
+{% block content %}
+<div class="card shadow-sm border-0 p-4 mx-auto mt-5" style="max-width:28rem">
+<h1 class="h3">Campus Facilities</h1><p class="text-secondary">Maintenance administration</p>
+<form method="post">{% csrf_token %}
+{{ form.as_p }}
+<input type="hidden" name="next" value="{{ next }}">
+<button class="btn btn-success w-100">Sign in</button>
+</form>
+</div>
+{% endblock %}

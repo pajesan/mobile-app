@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Campus Facilities{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">{{ title }}</h1>
+<form method="get" class="card card-body border-0 mb-4">
+<div class="row g-2 align-items-end">
+<div class="col-md"><label for="search">Search</label><input id="search" class="form-control" name="search" value="{{ request.GET.search }}"></div>
+<div class="col-md"><label for="status">Status</label><select id="status" class="form-select" name="status"><option value="">All statuses</option>{% for value,label in status_options %}<option value="{{ value }}"{% if request.GET.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+<div class="col-md"><label for="priority">Priority</label><select id="priority" class="form-select" name="priority"><option value="">All priorities</option>{% for value,label in priority_options %}<option value="{{ value }}"{% if request.GET.priority == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+<div class="col-md"><label for="assigned">Assignment</label><select id="assigned" name="assigned" class="form-select"><option value="">All</option><option value="true"{% if request.GET.assigned == 'true' %} selected{% endif %}>Assigned</option><option value="false"{% if request.GET.assigned == 'false' %} selected{% endif %}>Unassigned</option></select></div>
+<div class="col-md"><label for="from">From</label><input id="from" type="date" class="form-control" name="from_date" value="{{ request.GET.from_date }}"></div>
+<div class="col-md"><label for="to">Through</label><input id="to" type="date" class="form-control" name="to_date" value="{{ request.GET.to_date }}"></div>
+<div class="col-auto"><button class="btn btn-success">Filter</button></div>
+</div>
+</form>
+<div class="row g-3 mb-4">
+<div class="col-sm-4"><div class="card card-body border-0">All requests<span class="metric">{{ report.total }}</span></div></div>
+<div class="col-sm-4"><div class="card card-body border-0">Unresolved<span class="metric">{{ report.unresolved }}</span></div></div>
+<div class="col-sm-4"><div class="card card-body border-0">Average turnaround (hours)<span class="metric">{{ report.average_hours|default_if_none:"—" }}</span></div></div>
+{% for status,count in status_counts %}<div class="col-6 col-md-4 col-xl-2"><div class="card card-body border-0">{{ status }}<span class="metric">{{ count }}</span></div></div>{% endfor %}
+</div>
+<div class="row g-3 mb-4">
+<div class="col-lg-4">{% include "counts.html" with heading="By category" rows=report.categories %}</div>
+<div class="col-lg-4">{% include "counts.html" with heading="By building" rows=report.buildings %}</div>
+<div class="col-lg-4">{% include "counts.html" with heading="Technician workload" rows=report.technicians %}</div>
+</div>
+<section class="card card-body border-0"><h2 class="h5">Request register</h2>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Request</th><th>Location</th><th>Status</th><th>Priority</th><th>Technician</th><th>Submitted</th></tr></thead><tbody>
+{% for item in items %}<tr><td><a href="{% url 'desk-detail' item.pk %}">{{ item.number }}</a><div>{{ item.description|truncatechars:75 }}</div></td><td>{{ item.room }}</td><td><span class="badge text-bg-secondary">{{ item.get_status_display }}</span></td><td><span class="badge {% if item.priority == 'critical' %}text-bg-danger{% elif item.priority == 'high' %}text-bg-warning{% else %}text-bg-light{% endif %}">{{ item.get_priority_display }}</span></td><td>{{ item.technician.username|default:"Unassigned" }}</td><td>{{ item.submitted_at }}</td></tr>
+{% empty %}<tr><td colspan="6">No requests match these filters.</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="d-flex gap-3">{% if items.has_previous %}<a href="?{{ filters }}&amp;page={{ items.previous_page_number }}">Previous</a>{% endif %}Page {{ items.number }} of {{ items.paginator.num_pages }}{% if items.has_next %}<a href="?{{ filters }}&amp;page={{ items.next_page_number }}">Next</a>{% endif %}</div>
+</section>
+{% endblock %}

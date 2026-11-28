@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h2">Users and technicians</h1>
+<div class="d-flex flex-wrap gap-2 my-3">
+<form method="get" class="d-flex gap-2">
+<input name="q" aria-label="Search username" value="{{ request.GET.q }}" class="form-control" placeholder="Search username">
+<button class="btn btn-outline-success">Search</button>
+</form>
+<a href="{% url 'desk-account-new' %}" class="btn btn-success">Create account</a>
+</div>
+<div class="card card-body border-0">
+<div class="table-responsive"><table class="table"><thead><tr><th>Username</th><th>Role</th><th>Active</th><th>Active jobs</th></tr></thead><tbody>
+{% for account in accounts %}<tr><td><a href="{% url 'desk-account-edit' account.pk %}">{{ account.username }}</a></td><td>{{ account.get_role_display }}</td><td>{{ account.is_active|yesno:"Yes,No" }}</td><td>{{ account.active_jobs }}</td></tr>
+{% empty %}<tr><td colspan="4">No accounts found.</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="d-flex gap-3">{% if accounts.has_previous %}<a href="?q={{ request.GET.q|urlencode }}&amp;page={{ accounts.previous_page_number }}">Previous</a>{% endif %}Page {{ accounts.number }} of {{ accounts.paginator.num_pages }}{% if accounts.has_next %}<a href="?q={{ request.GET.q|urlencode }}&amp;page={{ accounts.next_page_number }}">Next</a>{% endif %}</div>
+</div>
+{% endblock %}

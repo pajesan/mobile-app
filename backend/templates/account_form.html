@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{% url 'desk-accounts' %}">Users and technicians</a>
+<h1 class="h2 mt-2">{{ title }}</h1>
+<form method="post" class="card card-body border-0 mt-3" style="max-width:38rem">
+{% csrf_token %}{{ form.as_p }}
+<div><button class="btn btn-success">Save account</button></div>
+</form>
+{% endblock %}

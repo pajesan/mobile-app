@@ -1,0 +1,16 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+backend/private-media/
+backend/staticfiles/
+mobile/.dart_tool/
+mobile/build/
+*.jks
+.tools/
+mobile/.flutter-plugins-dependencies
+mobile/android/local.properties
+mobile/android/key.properties
+mobile/android/.gradle/
+mobile/android/app/build/
+mobile/**/*.iml

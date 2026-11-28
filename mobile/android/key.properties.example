@@ -1,0 +1,4 @@
+storeFile=../keys/campus-release.jks
+storePassword=replace-me
+keyAlias=campus
+keyPassword=replace-me
