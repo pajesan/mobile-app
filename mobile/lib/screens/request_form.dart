@@ -59,7 +59,15 @@ class _RequestFormState extends State<RequestForm> {
   }
 
   Future<void> save() async {
-    if (!(form.currentState?.validate() ?? false) || room == null) return;
+    if (!(form.currentState?.validate() ?? false)) return;
+    if (room == null) {
+      setState(() {
+        error = building == null
+            ? 'Select a building and room before submitting.'
+            : 'Select a room before submitting.';
+      });
+      return;
+    }
     setState(() {
       busy = true;
       error = null;
@@ -201,7 +209,7 @@ class _RequestFormState extends State<RequestForm> {
                 child: Text(error!),
               ),
             FilledButton(
-              onPressed: busy || room == null ? null : save,
+              onPressed: busy ? null : save,
               child: Text(
                 busy
                     ? 'Saving…'
