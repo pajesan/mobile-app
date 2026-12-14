@@ -65,6 +65,17 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_ROOT = BASE_DIR / "private-media"
+BLOB_READ_WRITE_TOKEN = os.getenv("BLOB_READ_WRITE_TOKEN")
+BLOB_STORE_ID = os.getenv("BLOB_STORE_ID")
+if BLOB_READ_WRITE_TOKEN or BLOB_STORE_ID:
+    STORAGES = {
+        "default": {
+            "BACKEND": "config.blob_storage.VercelBlobStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        },
+    }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "/login/"
 LOGIN_REDIRECT_URL = "/"
