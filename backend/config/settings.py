@@ -49,6 +49,11 @@ DATABASES = {"default": {
     "PASSWORD": os.getenv("POSTGRES_PASSWORD"),
     "HOST": os.getenv("POSTGRES_HOST", "127.0.0.1"),
     "PORT": os.getenv("POSTGRES_PORT", "5432"),
+    "OPTIONS": {
+        "sslmode": os.getenv(
+            "POSTGRES_SSLMODE", "prefer" if DEBUG else "require"
+        ),
+    },
 }}
 AUTH_USER_MODEL = "campus.User"
 AUTH_PASSWORD_VALIDATORS = [{"NAME": "django.contrib.auth.password_validation." + name} for name in (
