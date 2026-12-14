@@ -17,7 +17,7 @@ class ApiFailure implements Exception {
 class Api extends ChangeNotifier {
   static const base = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8000/api/',
+    defaultValue: 'https://mobile-app-five-alpha.vercel.app/api/',
   );
   static const storage = FlutterSecureStorage();
   final http.Client client = http.Client();

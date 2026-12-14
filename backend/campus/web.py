@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth import views as auth
+from django.conf import settings
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
 from django.core.exceptions import PermissionDenied
@@ -112,6 +113,13 @@ urlpatterns = [
     path("requests/", dashboard, {"page": "Maintenance requests"}, name="desk-requests"),
     path("reports/", dashboard, {"page": "Reports and analytics"}, name="desk-reports"),
     path("requests/<int:pk>/", detail, name="desk-detail"),
-    path("login/", auth.LoginView.as_view(template_name="login.html", authentication_form=DeskAuthenticationForm)),
+    path(
+        "login/",
+        auth.LoginView.as_view(
+            template_name="login.html",
+            authentication_form=DeskAuthenticationForm,
+            extra_context={"mobile_app_download_url": settings.MOBILE_APP_DOWNLOAD_URL},
+        ),
+    ),
     path("logout/", auth.LogoutView.as_view(), name="desk-logout"),
 ]

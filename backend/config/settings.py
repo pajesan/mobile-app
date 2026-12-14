@@ -69,6 +69,10 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 LOGIN_URL = "/login/"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/login/"
+MOBILE_APP_DOWNLOAD_URL = os.getenv(
+    "MOBILE_APP_DOWNLOAD_URL",
+    "https://github.com/pajesan/mobile-app/raw/main/dist/campus-facilities.apk",
+)
 SESSION_COOKIE_AGE = 28800
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
 SECURE_SSL_REDIRECT = not DEBUG
